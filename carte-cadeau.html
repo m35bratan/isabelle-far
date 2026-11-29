@@ -152,7 +152,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
 
 @media(max-width:620px){
   html{font-size:17.1px}
-  #gc-choix{font-size:calc(1.05rem*.95)}
+  #gc-choix{font-size:calc(1.05rem*.95*.97)}
   .recto{grid-template-columns:20% 1fr;min-height:0;aspect-ratio:auto}
   .rl small,.rl .bot,.rl b,.rl .lines{display:none}
   .rl{justify-content:center}
@@ -299,10 +299,10 @@ html.pdfmode .cardbox{margin:0 0 24px}
     {nom:'Massage KOBIDO Découverte',prix:60,duree:'60 min'},
     {nom:'Massage KOBIDO',prix:70,duree:'60 min'},
     {nom:'KOBIDO Intrabuccal',prix:80,duree:'75 min'},
-    {nom:'Massage KOGAO',prix:50,duree:'45 min'},
+    {nom:'Massage KOGAO',prix:60,duree:'60 min'},
     {nom:'Drainage lymphatique visage',prix:50,duree:'45 min'},
     {nom:'KOBIDO à Domicile ou lieu Professionnel',prix:100,duree:'75 min'},
-    {nom:'Forfait Essentiel — 8 massages KOGAO',prix:360,duree:'8 séances'},
+    {nom:'Forfait Essentiel — 8 massages KOGAO',prix:440,duree:'8 séances'},
     {nom:'Forfait Excellence — 8 massages KOBIDO',prix:520,duree:'8 séances'}
   ];
   var $=function(i){return document.getElementById(i);};
@@ -409,19 +409,29 @@ html.pdfmode .cardbox{margin:0 0 24px}
         y+=h+14;
       });
       pdf.setProperties({title:'Carte cadeau '+d.num+' — Isabelle FAR.',author:'Isabelle FAR.'});
-      return pdf.output('blob');
+      // image PNG de la carte (recto au-dessus du verso, comme dans l'aperçu), 1500 px de large
+      var PW=1500,G=40,h0=Math.round(PW*c[0].height/c[0].width),h1=Math.round(PW*c[1].height/c[1].width);
+      var cv=document.createElement('canvas');cv.width=PW;cv.height=h0+G+h1;
+      var g=cv.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,PW,cv.height);
+      g.imageSmoothingQuality='high';g.drawImage(c[0],0,0,PW,h0);g.drawImage(c[1],0,h0+G,PW,h1);
+      var pdfBlob=pdf.output('blob');
+      return new Promise(function(ok){
+        var t=setTimeout(function(){ok({pdf:pdfBlob,png:null});},8000);
+        try{cv.toBlob(function(b){clearTimeout(t);ok({pdf:pdfBlob,png:b});},'image/png');}catch(e){clearTimeout(t);ok({pdf:pdfBlob,png:null});}
+      });
     });
   }
-  function envoyer(d,pdf){
-    var fd=new FormData(),nomPdf='Carte-cadeau-'+d.num+'.pdf';
+  function envoyer(d,fichiers){
+    var pdf=fichiers.pdf,fd=new FormData(),nomPdf='Carte-cadeau-'+d.num+'.pdf';
     fd.append('_subject','Nouvelle commande carte cadeau '+d.num+' — '+d.prix+' € — '+d.nom);
     fd.append('_captcha','false');fd.append('_template','table');
     fd.append('name',d.nom);fd.append('email',d.mail);
     fd.append('Carte N°',d.num);fd.append('Contenu',d.label);fd.append('À régler',d.prix+' €');
     fd.append('Pour',d.pour||'—');fd.append('De la part de',d.de||'—');fd.append('Message',d.msg||'—');
     fd.append('Valable jusqu’au',d.valid);fd.append('Téléphone',d.tel||'—');
-    fd.append('À faire','Dès réception du virement (libellé « Carte cadeau '+d.num+' »), transférer le PDF joint à '+d.mail);
+    fd.append('À faire','Dès réception du virement (libellé « Carte cadeau '+d.num+' »), transférer le PDF (ou l’image PNG) joint à '+d.mail);
     fd.append('attachment',pdf,nomPdf);
+    if(fichiers.png)fd.append('attachment_png',fichiers.png,'Carte-cadeau-'+d.num+'.png');
     return fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',body:fd,headers:{'Accept':'application/json'}})
       .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||j.success==='false'||j.success===false)throw new Error(j.message||('HTTP '+r.status));});});
   }
@@ -429,7 +439,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
     if(!CMD)return;
     var btn=$('pay-send'),st=$('pay-status'),d=CMD,pdfBlob=null;
     btn.disabled=true;btn.textContent='Envoi en cours…';st.classList.remove('bad');st.textContent='Préparation de votre carte…';$('pay-alt').hidden=true;
-    fabriquerPdf(d).then(function(b){pdfBlob=b;st.textContent='Envoi de votre commande à Isabelle…';return envoyer(d,b);})
+    fabriquerPdf(d).then(function(b){pdfBlob=b.pdf;st.textContent='Envoi de votre commande à Isabelle…';return envoyer(d,b);})
     .then(function(){
       btn.textContent='Commande envoyée ✓';
       st.textContent='Merci ! Isabelle a bien reçu votre commande. Dès réception de votre virement, elle vous envoie votre carte cadeau à '+d.mail+'.';

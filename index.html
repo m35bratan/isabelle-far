@@ -71,9 +71,9 @@
     { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "17:00" }
   ],
   "makesOffer": [
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "KOBIDO — massage liftant japonais" }, "price": "75", "priceCurrency": "EUR" },
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "KOGAO — modelage du visage" }, "price": "75", "priceCurrency": "EUR" },
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Drainage lymphatique du visage" }, "price": "60", "priceCurrency": "EUR" },
+    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "KOBIDO — massage liftant japonais" }, "price": "70", "priceCurrency": "EUR" },
+    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "KOGAO — modelage du visage" }, "price": "60", "priceCurrency": "EUR" },
+    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Drainage lymphatique du visage" }, "price": "50", "priceCurrency": "EUR" },
     { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "ATAMA — massage du cuir chevelu" }, "price": "45", "priceCurrency": "EUR" }
   ]
 }
@@ -1178,6 +1178,12 @@ header .btn-book{display:none !important}
    (supprimé) reste sous le titre. */
 .hero-title{margin-bottom:26px}
 .hero-title-sub{display:block;margin-top:.12em;font-size:.55em;font-weight:400;line-height:1.25;letter-spacing:.02em;text-wrap:balance}
+.hero-title-line{white-space:nowrap}
+/* téléphone : « Isabelle FAR. - Facialiste » tient sur une seule ligne */
+@media (max-width:600px){
+  .hero-title.hero-title{font-size:clamp(20px,6.6vw,36px) !important}
+  .hero-title.hero-title .hero-title-sub{font-size:calc(1rem + 1px)}
+}
 
 /* Tableau des tarifs sur petit écran : les colonnes Genre / Durée / Tarifs ne
    se coupent pas ; on resserre donc les marges et l'espacement des en-têtes
@@ -1356,7 +1362,7 @@ header .btn-book{display:none !important}
     <div class="hero-logo-fb">小</div>
 
     <div class="hero-jp">小顔 · 骨格矯正</div>
-    <h1 class="hero-title">Isabelle FAR. <span class="hero-title-sub"><b style="font-weight:700">Facialiste</b><br><span class="nowrap-lieu">Cesson-Sévigné</span>&nbsp;(35)</span></h1>
+    <h1 class="hero-title"><span class="hero-title-line">Isabelle FAR. - Facialiste</span> <span class="hero-title-sub"><span class="nowrap-lieu">Cesson-Sévigné</span>&nbsp;(35)</span></h1>
 
     <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-book hero-mobile-book">Réserver</a>
 
@@ -1429,8 +1435,8 @@ header .btn-book{display:none !important}
             <span class="scard-badge scard-badge-ghost" aria-hidden="true">✦</span>
             <h3 class="scard-name" data-e="soin2-nom">Massage KOGAO</h3>
             <p class="scard-stag" data-e="soin2-accroche">Amincissement du visage par acupression</p>
-            <p class="scard-dur" data-e="soin2-duree">45 min</p>
-            <p class="scard-price" data-e="soin2-prix">50 €</p>
+            <p class="scard-dur" data-e="soin2-duree">60 min</p>
+            <p class="scard-price" data-e="soin2-prix">60 €</p>
           </div>
         </div>
         <div class="scard-body" id="body-2">
@@ -1581,7 +1587,7 @@ header .btn-book{display:none !important}
         <tr><td data-e="tarif1-soin">Massage liftant KOBIDO Découverte</td><td data-e="tarif1-genre">Mixte</td><td data-e="tarif1-duree">60 min</td><td data-e="tarif1-prix">60 €</td></tr>
         <tr><td data-e="tarif2-soin">Massage liftant KOBIDO</td><td data-e="tarif2-genre">Mixte</td><td data-e="tarif2-duree">60 min</td><td data-e="tarif2-prix">70 €</td></tr>
         <tr><td data-e="tarif3-soin">Massage liftant KOBIDO Intrabuccal</td><td data-e="tarif3-genre">Femmes</td><td data-e="tarif3-duree">75 min</td><td data-e="tarif3-prix">80 €</td></tr>
-        <tr><td data-e="tarif4-soin">Massage KOGAO Acupression visage</td><td data-e="tarif4-genre">Mixte</td><td data-e="tarif4-duree">45 min</td><td data-e="tarif4-prix">50 €</td></tr>
+        <tr><td data-e="tarif4-soin">Massage KOGAO Acupression visage</td><td data-e="tarif4-genre">Mixte</td><td data-e="tarif4-duree">60 min</td><td data-e="tarif4-prix">60 €</td></tr>
         <tr><td data-e="tarif5-soin">Drainage lymphatique visage</td><td data-e="tarif5-genre">Mixte</td><td data-e="tarif5-duree">45 min</td><td data-e="tarif5-prix">50 €</td></tr>
         <tr><td data-e="tarif6-soin">Massage liftant KOBIDO à Domicile ou lieu Professionnel</td><td data-e="tarif6-genre">Femmes</td><td data-e="tarif6-duree">75 min</td><td data-e="tarif6-prix">100 €</td></tr>
       </tbody>
@@ -1597,8 +1603,8 @@ header .btn-book{display:none !important}
         <img src="images/kogao.jpg" alt="Forfait Essentiel" class="forfait-photo" loading="eager" onerror="this.style.display='none'">
         <h3 data-e="forfait1-nom">Essentiel</h3>
         <p class="forfait-sub" data-e="forfait1-sub">Éclat</p>
-        <p class="detail" data-e="forfait1-detail">8 X massages KOGAO Acupression<br>45 min</p>
-        <div class="price" data-e="forfait1-prix">360 €</div>
+        <p class="detail" data-e="forfait1-detail">8 X massages KOGAO Acupression<br>60 min</p>
+        <div class="price" data-e="forfait1-prix">440 €</div>
         <span class="eco" data-e="forfait1-eco">économie 40 €</span>
         <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
       </div>
