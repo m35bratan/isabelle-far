@@ -203,7 +203,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
         <input type="text" id="gc-nom" autocomplete="name" maxlength="60">
         <label class="lab" for="gc-mail">E-mail <span class="req">*</span></label>
         <input type="email" id="gc-mail" autocomplete="email" maxlength="80">
-        <p class="hint">C’est à cette adresse qu’Isabelle vous enverra la carte en PDF, une fois votre virement reçu.</p>
+        <p class="hint">C’est à cette adresse qu’Isabelle vous enverra la carte (image), une fois votre virement reçu.</p>
         <label class="lab" for="gc-tel">Téléphone (facultatif)</label>
         <input type="tel" id="gc-tel" autocomplete="tel" maxlength="20">
         <p class="err" id="gc-err" role="alert"></p>
@@ -253,7 +253,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
         </div>
       </div>
 
-      <p class="how"><b>Comment ça marche :</b> vous remplissez la carte, puis vous réglez la somme par virement bancaire (le RIB s’affiche à l’étape suivante). Dès réception du virement, Isabelle vous envoie la carte en PDF par e-mail, prête à offrir : elle n’est valable qu’une fois réglée. Aperçu non contractuel.</p>
+      <p class="how"><b>Comment ça marche :</b> vous remplissez la carte, puis vous réglez la somme par virement bancaire (le RIB s’affiche à l’étape suivante). Dès réception du virement, Isabelle vous envoie la carte (image) par e-mail, prête à offrir : elle n’est valable qu’une fois réglée. Aperçu non contractuel.</p>
     </section>
   </div>
 </main>
@@ -286,7 +286,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
   <div class="pay-actions">
     <button type="button" class="btn-gold" id="pay-send">Valider et envoyer ma commande</button>
     <p class="pay-status" id="pay-status" role="status" aria-live="polite"></p>
-    <div class="pay-alt" id="pay-alt" hidden><a id="pay-dl" href="#" download>Télécharger ma carte (PDF)</a><a id="pay-mailto" href="#">Écrire à Isabelle</a></div>
+    <div class="pay-alt" id="pay-alt" hidden><a id="pay-dl" href="#" download>Télécharger ma carte (image)</a><a id="pay-mailto" href="#">Écrire à Isabelle</a></div>
     <button type="button" class="btn-ghost" id="pay-modif">Modifier ma carte</button>
   </div>
 </dialog>
@@ -357,7 +357,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
     $('pay-montant').textContent=som;
     $('pay-lib').textContent='Carte cadeau '+NUM;
     $('pay-s1').textContent='Réglez '+som+' par virement, avec le libellé ci-dessus.';
-    $('pay-s3').textContent='Dès réception du virement, Isabelle vous envoie votre carte cadeau en PDF à '+mail+', prête à offrir.';
+    $('pay-s3').textContent='Dès réception du virement, Isabelle vous envoie votre carte cadeau (image) à '+mail+', prête à offrir.';
     var body='Bonjour Isabelle,\n\nJe souhaite commander une carte cadeau.\n\n'+L.map(function(r){return r[0]+' : '+r[1];}).join('\n')
       +'\nMessage : '+($('gc-msg').value||'—')+'\n\nMes coordonnées :\n'+nom+'\n'+mail+'\n'+($('gc-tel').value||'')+'\n\nMerci !';
     $('pay-mailto').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Carte cadeau '+NUM)+'&body='+encodeURIComponent(body);
@@ -372,9 +372,8 @@ html.pdfmode .cardbox{margin:0 0 24px}
   /* ---------- PDF de la carte (recto + verso, même rendu que l'aperçu) + envoi à Isabelle ---------- */
   var CMD=null;
   var H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-  var JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
   function loadScript(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){ko(new Error('script '+src));};document.head.appendChild(s);});}
-  function libs(){return (window.html2canvas&&window.jspdf)?Promise.resolve():loadScript(H2C).then(function(){return loadScript(JSPDF);});}
+  function libs(){return window.html2canvas?Promise.resolve():loadScript(H2C);}
   // la carte est dessinée dans une iframe invisible de 1000 px (rendu « bureau » identique à l'aperçu, quel que soit l'écran du client)
   function rendu(d){
     return new Promise(function(ok,ko){
@@ -399,47 +398,50 @@ html.pdfmode .cardbox{margin:0 0 24px}
       document.body.appendChild(f);
     });
   }
-  function fabriquerPdf(d){
+  // image PNG de la carte : recto au-dessus du verso, comme dans l'aperçu (1500 px de large)
+  function fabriquerImage(d){
     return libs().then(function(){return rendu(d);}).then(function(c){
-      var J=window.jspdf.jsPDF,pdf=new J({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-      var W=170,x=(210-W)/2,y=22;
-      c.forEach(function(cv,i){
-        var h=W*cv.height/cv.width;
-        pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',x,y,W,h,undefined,'FAST');
-        y+=h+14;
-      });
-      pdf.setProperties({title:'Carte cadeau '+d.num+' — Isabelle FAR.',author:'Isabelle FAR.'});
-      // image PNG de la carte (recto au-dessus du verso, comme dans l'aperçu), 1500 px de large
       var PW=1500,G=40,h0=Math.round(PW*c[0].height/c[0].width),h1=Math.round(PW*c[1].height/c[1].width);
       var cv=document.createElement('canvas');cv.width=PW;cv.height=h0+G+h1;
       var g=cv.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,PW,cv.height);
       g.imageSmoothingQuality='high';g.drawImage(c[0],0,0,PW,h0);g.drawImage(c[1],0,h0+G,PW,h1);
-      var pdfBlob=pdf.output('blob');
-      return new Promise(function(ok){
-        var t=setTimeout(function(){ok({pdf:pdfBlob,png:null});},8000);
-        try{cv.toBlob(function(b){clearTimeout(t);ok({pdf:pdfBlob,png:b});},'image/png');}catch(e){clearTimeout(t);ok({pdf:pdfBlob,png:null});}
+      return new Promise(function(ok,ko){
+        var t=setTimeout(function(){ko(new Error('png'));},10000);
+        cv.toBlob(function(b){clearTimeout(t);b?ok(b):ko(new Error('png'));},'image/png');
       });
     });
   }
-  function envoyer(d,fichiers){
-    var pdf=fichiers.pdf,fd=new FormData(),nomPdf='Carte-cadeau-'+d.num+'.pdf';
-    fd.append('_subject','Nouvelle commande carte cadeau '+d.num+' — '+d.prix+' € — '+d.nom);
-    fd.append('_captcha','false');fd.append('_template','table');
-    fd.append('name',d.nom);fd.append('email',d.mail);
-    fd.append('Carte N°',d.num);fd.append('Contenu',d.label);fd.append('À régler',d.prix+' €');
-    fd.append('Pour',d.pour||'—');fd.append('De la part de',d.de||'—');fd.append('Message',d.msg||'—');
-    fd.append('Valable jusqu’au',d.valid);fd.append('Téléphone',d.tel||'—');
-    fd.append('À faire','Dès réception du virement (libellé « Carte cadeau '+d.num+' »), transférer le PDF (ou l’image PNG) joint à '+d.mail);
-    fd.append('attachment',pdf,nomPdf);
-    if(fichiers.png)fd.append('attachment_png',fichiers.png,'Carte-cadeau-'+d.num+'.png');
-    return fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',body:fd,headers:{'Accept':'application/json'}})
-      .then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok||j.success==='false'||j.success===false)throw new Error(j.message||('HTTP '+r.status));});});
+  // envoi « formulaire classique » (multipart) vers une iframe invisible : c'est le seul mode où FormSubmit transmet les pièces jointes
+  function envoyer(d,png){
+    return new Promise(function(ok,ko){
+      var nom='gc-envoi-'+Date.now(),fr=document.createElement('iframe');
+      fr.name=nom;fr.style.display='none';fr.setAttribute('aria-hidden','true');
+      var f=document.createElement('form');
+      f.method='POST';f.action='https://formsubmit.co/'+MAIL;f.enctype='multipart/form-data';f.target=nom;f.style.display='none';
+      function champ(k,v){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.appendChild(i);}
+      champ('_subject','Nouvelle commande carte cadeau '+d.num+' — '+d.prix+' € — '+d.nom);
+      champ('_captcha','false');champ('_template','table');champ('_honey','');
+      champ('name',d.nom);champ('email',d.mail);
+      champ('Carte N°',d.num);champ('Contenu',d.label);champ('À régler',d.prix+' €');
+      champ('Pour',d.pour||'—');champ('De la part de',d.de||'—');champ('Message',d.msg||'—');
+      champ('Valable jusqu’au',d.valid);champ('Téléphone',d.tel||'—');
+      champ('À faire','Dès réception du virement (libellé « Carte cadeau '+d.num+' »), envoyer l’image jointe (Carte-cadeau-'+d.num+'.png) à '+d.mail);
+      var fi=document.createElement('input');fi.type='file';fi.name='attachment';
+      try{var dt=new DataTransfer();dt.items.add(new File([png],'Carte-cadeau-'+d.num+'.png',{type:'image/png'}));fi.files=dt.files;}catch(x){return ko(x);}
+      f.appendChild(fi);
+      var fini=false,t=setTimeout(function(){fin(new Error('délai'));},40000);
+      function fin(err){if(fini)return;fini=true;clearTimeout(t);setTimeout(function(){f.remove();fr.remove();},500);err?ko(err):ok();}
+      var envoye=false;
+      fr.addEventListener('load',function(){if(envoye)fin();});
+      document.body.appendChild(fr);document.body.appendChild(f);
+      envoye=true;f.submit();
+    });
   }
   $('pay-send').addEventListener('click',function(){
     if(!CMD)return;
     var btn=$('pay-send'),st=$('pay-status'),d=CMD,pdfBlob=null;
     btn.disabled=true;btn.textContent='Envoi en cours…';st.classList.remove('bad');st.textContent='Préparation de votre carte…';$('pay-alt').hidden=true;
-    fabriquerPdf(d).then(function(b){pdfBlob=b.pdf;st.textContent='Envoi de votre commande à Isabelle…';return envoyer(d,b);})
+    fabriquerImage(d).then(function(b){pdfBlob=b;st.textContent='Envoi de votre commande à Isabelle…';return envoyer(d,b);})
     .then(function(){
       btn.textContent='Commande envoyée ✓';
       st.textContent='Merci ! Isabelle a bien reçu votre commande. Dès réception de votre virement, elle vous envoie votre carte cadeau à '+d.mail+'.';
@@ -449,7 +451,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
       st.classList.add('bad');st.textContent='L’envoi automatique n’a pas abouti. Réessayez, ou transmettez votre commande directement à Isabelle :';
       $('pay-mailto').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Carte cadeau '+d.num)+'&body='+encodeURIComponent(d.body);
       var dl=$('pay-dl');
-      if(pdfBlob){dl.href=URL.createObjectURL(pdfBlob);dl.download='Carte-cadeau-'+d.num+'.pdf';dl.hidden=false;}else{dl.hidden=true;}
+      if(pdfBlob){dl.href=URL.createObjectURL(pdfBlob);dl.download='Carte-cadeau-'+d.num+'.png';dl.hidden=false;}else{dl.hidden=true;}
       $('pay-alt').hidden=false;
     });
   });
