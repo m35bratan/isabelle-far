@@ -137,17 +137,17 @@ textarea{resize:vertical;min-height:84px}
 .pay-alt a{color:var(--gold-lt);border-bottom:1px solid rgba(201,168,76,.7);font-size:1rem}
 .btn-gold[disabled]{opacity:.7;cursor:default;transform:none}
 /* mode « rendu PDF » : la page est chargée dans une iframe invisible, seules les 2 faces de la carte s'affichent (mêmes styles que l'aperçu) */
-html.pdfmode body{background:#fff;min-height:0}
-html.pdfmode .back,html.pdfmode h1,html.pdfmode .sub,html.pdfmode .bars,html.pdfmode .panel,html.pdfmode .how,html.pdfmode .sidelab,html.pdfmode .pay{display:none!important}
-html.pdfmode .wrap{max-width:none;padding:0}
-html.pdfmode .layout{display:block}
+html.pdfmode body{background:transparent;min-height:0}
+html.pdfmode .back,html.pdfmode h1,html.pdfmode .sub,html.pdfmode .bars,html.pdfmode .how,html.pdfmode .sidelab,html.pdfmode .pay{display:none!important}
+/* la colonne de saisie garde sa place (invisible) : les cartes ont ainsi exactement la taille et les proportions de l'aperçu du site sur ordinateur */
+html.pdfmode .panel{visibility:hidden}
 html.pdfmode .recto,html.pdfmode .verso{box-shadow:none}
 /* le moteur de capture ne gère pas les ombres « inset » : double filet du verso redessiné avec de vraies bordures */
 html.pdfmode .verso::before{box-shadow:none}
 html.pdfmode .verso::after{content:"";position:absolute;inset:13px;border:1px solid rgba(201,168,76,.3);border-radius:8px;pointer-events:none}
 html.pdfmode .rl::before{box-shadow:none}
 html.pdfmode .rl::after{content:"";position:absolute;inset:3px;border:1px solid rgba(201,168,76,.3);border-radius:12px;pointer-events:none}
-html.pdfmode .cardbox{margin:0 0 24px}
+html.pdfmode .cardbox{margin:0 0 22px}
 @media(max-width:620px){.pay{padding:24px 16px 20px}.pay-recap{grid-template-columns:1fr}.pay-rib .row{grid-template-columns:1fr auto;gap:4px 10px}.pay-rib .row .k{grid-column:1/-1}}
 
 @media(max-width:620px){
@@ -379,7 +379,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
     return new Promise(function(ok,ko){
       var f=document.createElement('iframe');
       f.setAttribute('aria-hidden','true');f.tabIndex=-1;
-      f.style.cssText='position:fixed;left:-12000px;top:0;width:1000px;height:2400px;border:0;opacity:0;pointer-events:none';
+      f.style.cssText='position:fixed;left:-12000px;top:0;width:1280px;height:2400px;border:0;opacity:0;pointer-events:none';
       var done=false,t=setTimeout(function(){fin(new Error('délai dépassé'));},25000);
       function fin(err,res){if(done)return;done=true;clearTimeout(t);setTimeout(function(){f.remove();},0);err?ko(err):ok(res);}
       f.onload=function(){
@@ -389,7 +389,7 @@ html.pdfmode .cardbox{margin:0 0 24px}
         var attente=[doc.fonts?doc.fonts.ready:Promise.resolve()];
         Array.prototype.forEach.call(doc.images,function(im){if(!im.complete)attente.push(new Promise(function(r){im.onload=im.onerror=r;}));});
         Promise.all(attente).then(function(){
-          var opt={scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:1000,windowHeight:2400};
+          var opt={scale:2.5,backgroundColor:null,useCORS:true,logging:false,windowWidth:1280,windowHeight:2400};
           var res=[];
           return window.html2canvas(doc.getElementById('recto'),opt).then(function(a){res.push(a);return window.html2canvas(doc.getElementById('verso'),opt);}).then(function(b){res.push(b);return res;});
         }).then(function(c){fin(null,c);},fin);
@@ -401,10 +401,11 @@ html.pdfmode .cardbox{margin:0 0 24px}
   // image PNG de la carte : recto au-dessus du verso, comme dans l'aperçu (1500 px de large)
   function fabriquerImage(d){
     return libs().then(function(){return rendu(d);}).then(function(c){
-      var PW=1500,G=40,h0=Math.round(PW*c[0].height/c[0].width),h1=Math.round(PW*c[1].height/c[1].width);
-      var cv=document.createElement('canvas');cv.width=PW;cv.height=h0+G+h1;
-      var g=cv.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,PW,cv.height);
-      g.imageSmoothingQuality='high';g.drawImage(c[0],0,0,PW,h0);g.drawImage(c[1],0,h0+G,PW,h1);
+      // fond transparent, tailles et proportions identiques à l'aperçu du site (aucun redimensionnement)
+      var PW=Math.max(c[0].width,c[1].width),G=55;
+      var cv=document.createElement('canvas');cv.width=PW;cv.height=c[0].height+G+c[1].height;
+      var g=cv.getContext('2d');
+      g.drawImage(c[0],0,0);g.drawImage(c[1],0,c[0].height+G);
       return new Promise(function(ok,ko){
         var t=setTimeout(function(){ko(new Error('png'));},10000);
         cv.toBlob(function(b){clearTimeout(t);b?ok(b):ko(new Error('png'));},'image/png');
