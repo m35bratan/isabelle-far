@@ -398,16 +398,24 @@ html.pdfmode .cardbox{margin:0 0 22px}
   // PDF A4 prêt à imprimer : fond blanc, recto puis verso (même taille), centrés, avec de larges marges pour toutes les imprimantes
   function fabriquerPdf(d){
     return libs().then(function(){return rendu(d);}).then(function(c){
-      var J=window.jspdf.jsPDF,pdf=new J({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-      var W=150,x=(210-W)/2,h=W*c[0].height/c[0].width,G=16,y=(297-(2*h+G))/2;
-      c.forEach(function(cv){
-        var b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;
-        var g=b.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,b.width,b.height);g.drawImage(cv,0,0);
-        pdf.addImage(b.toDataURL('image/jpeg',0.95),'JPEG',x,y,W,W*cv.height/cv.width,undefined,'FAST');
-        y+=h+G;
-      });
-      pdf.setProperties({title:'Carte cadeau '+d.num+' — Isabelle FAR.',author:'Isabelle FAR.'});
-      return pdf.output('blob');
+      // même format que le modèle vierge : 1 page par face, page = carte (1353,75 × 855 pt), sans marge ni fond
+      var J=window.jspdf.jsPDF,PW=1353.75,PH=855;
+      function pdfAvec(png){
+        var pdf=new J({unit:'pt',format:[PW,PH],orientation:'landscape',compress:true});
+        c.forEach(function(cv,i){
+          if(i)pdf.addPage([PW,PH],'landscape');
+          if(png)pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,PW,PH,undefined,'FAST');
+          else{
+            var b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;
+            var g=b.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,b.width,b.height);g.drawImage(cv,0,0);
+            pdf.addImage(b.toDataURL('image/jpeg',0.93),'JPEG',0,0,PW,PH,undefined,'FAST');
+          }
+        });
+        pdf.setProperties({title:'Carte cadeau '+d.num+' — Isabelle FAR.',author:'Isabelle FAR.'});
+        return pdf.output('blob');
+      }
+      var out=pdfAvec(true);
+      return out.size>7000000?pdfAvec(false):out; // FormSubmit : 10 Mo max au total
     });
   }
   // envoi « formulaire classique » (multipart) vers une iframe invisible : c'est le seul mode où FormSubmit transmet les pièces jointes
