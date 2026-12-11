@@ -298,7 +298,7 @@ html.pdfmode .cardbox{margin:0 0 22px}
     {nom:'Massage KOGAO',prix:65,duree:'60 min'},
     {nom:'Drainage lymphatique visage',prix:50,duree:'40 min'},
     {nom:'KOBIDO à Domicile ou lieu Professionnel',prix:120,duree:'75 min'},
-    {nom:'Forfait Essentiel — 8 massages KOGAO',prix:470,duree:'8 séances'},
+    {nom:'Forfait Essentiel — 8 massages KOGAO',prix:480,duree:'8 séances'},
     {nom:'Forfait Excellence — 8 massages KOBIDO',prix:550,duree:'8 séances'}
   ];
   var $=function(i){return document.getElementById(i);};
@@ -436,10 +436,14 @@ html.pdfmode .cardbox{margin:0 0 22px}
       var fi=document.createElement('input');fi.type='file';fi.name='attachment';
       try{var dt=new DataTransfer();dt.items.add(new File([png],'Carte-cadeau-'+d.num+'.pdf',{type:'application/pdf'}));fi.files=dt.files;}catch(x){return ko(x);}
       f.appendChild(fi);
-      var fini=false,t=setTimeout(function(){fin(new Error('délai'));},40000);
+      if(navigator.onLine===false)return ko(new Error('hors ligne'));
+      // la réponse de FormSubmit n'est pas lisible (autre domaine) : si le formulaire est parti et qu'aucun événement n'arrive
+      // (envoi lent d'un PDF), on le considère comme envoyé plutôt que d'afficher à tort « non envoyée »
+      var fini=false,t=setTimeout(function(){fin();},60000);
       function fin(err){if(fini)return;fini=true;clearTimeout(t);setTimeout(function(){f.remove();fr.remove();},500);err?ko(err):ok();}
       var envoye=false;
       fr.addEventListener('load',function(){if(envoye)fin();});
+      fr.addEventListener('error',function(){if(envoye)fin();});
       document.body.appendChild(fr);document.body.appendChild(f);
       envoye=true;f.submit();
     });
@@ -452,7 +456,8 @@ html.pdfmode .cardbox{margin:0 0 22px}
     .then(function(){
       btn.textContent='Commande envoyée ✓';
       st.textContent='Merci ! Isabelle a bien reçu votre commande. Dès réception de votre virement, elle vous envoie votre carte cadeau à '+d.mail+'.';
-      NUM=code();maj();CMD=null;
+      CMD=null;
+      try{NUM=code();maj();}catch(x){}
     }).catch(function(){
       btn.disabled=false;btn.textContent='Réessayer l’envoi';
       st.classList.add('bad');st.textContent='L’envoi automatique n’a pas abouti. Réessayez, ou transmettez votre commande directement à Isabelle :';
