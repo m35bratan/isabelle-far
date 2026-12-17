@@ -67,8 +67,8 @@
     "https://www.facebook.com/profile.php?id=61589575685379"
   ],
   "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday","Wednesday","Thursday","Friday"], "opens": "09:45", "closes": "19:30" },
-    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "10:00", "closes": "17:00" }
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday","Wednesday","Friday"], "opens": "09:00", "closes": "19:30" },
+    { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "17:00" }
   ],
   "makesOffer": [
     { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "KOBIDO — massage liftant japonais" }, "price": "75", "priceCurrency": "EUR" },
@@ -323,6 +323,7 @@ section[id]{scroll-margin-top:82px}
    listes de bienfaits — ne sont pas étirées : le navigateur les traite
    comme des fins de paragraphe. */
 .scard-desc{text-align:justify;-webkit-hyphens:auto;hyphens:auto}
+@media (min-width:884px){.nobr-d{white-space:nowrap;-webkit-hyphens:none;hyphens:none}}
 .promo-tag{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:.9rem;color:var(--gold-lt);
   background:rgba(90,152,48,.12);border:1px dashed rgba(201,168,76,.4)}
 .scard-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:16px}
@@ -991,6 +992,11 @@ header .btn-book{display:none !important}
 .panel-close{display:none !important}
 /* l'en-tête est plus basse sur téléphone : le menu remonte d'autant */
 @media (max-width:883px){.mobile-panel{top:74px !important}}
+/* Ordinateur : la barre de navigation (Soins, Tarifs, Qui suis-je, Contact, Offrir, Prendre RDV)
+   suffit, le menu ☰ n'est gardé que sur tablette étroite et mobile. */
+@media (min-width:884px){
+  .burger,.mobile-panel,.scrim{display:none !important}
+}
 
 /* --- Contact sur mobile : chaque ligne occupe toute la largeur ---
    L'emoji devient un marqueur de largeur fixe et le texte prend tout
@@ -1322,13 +1328,15 @@ header .btn-book{display:none !important}
     <a href="#tarifs" class="navlink">Tarifs</a>
     <a href="#about" class="navlink">Qui suis-je</a>
     <a href="#contact" class="navlink">Contact</a>
+    <a href="carte-cadeau.html" class="navlink">Offrir</a>
+    <a href="reservation.html" class="navlink">Prendre RDV</a>
     <a href="https://www.facebook.com/profile.php?id=61589575685379" target="_blank" rel="noopener" class="ig-link ig-desktop" aria-label="Facebook">
       <svg class="ig-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.6h2.55l.38-3H13.5V8.4c0-.87.24-1.46 1.5-1.46h1.6V4.28C16.3 4.2 15.36 4.1 14.26 4.1c-2.3 0-3.87 1.4-3.87 3.98v2.32H7.83v3h2.56V21h3.11Z"/></svg>
     </a>
     <a href="https://www.instagram.com/isa.far/" target="_blank" rel="noopener" class="ig-link ig-desktop" aria-label="Instagram">
       <svg class="ig-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
     </a>
-    <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-book">Réserver</a>
+    <a href="reservation.html" class="btn-book">Réserver</a>
   </nav>
 
   <button class="burger" id="burger" aria-label="Menu"><span></span><span></span><span></span></button>
@@ -1342,9 +1350,11 @@ header .btn-book{display:none !important}
   <a href="#tarifs">Tarifs</a>
   <a href="#about">Qui suis-je</a>
   <a href="#contact">Contact</a>
+  <a href="carte-cadeau.html">Offrir</a>
+  <a href="reservation.html">Prendre RDV</a>
   <a href="https://www.instagram.com/isa.far/" target="_blank" rel="noopener">Instagram</a>
   <a href="https://www.facebook.com/profile.php?id=61589575685379" target="_blank" rel="noopener">Facebook</a>
-  <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-book">Réserver</a>
+  <a href="reservation.html" class="btn-book">Réserver</a>
 </nav>
 
 <!-- ============ HERO ============ -->
@@ -1364,7 +1374,7 @@ header .btn-book{display:none !important}
     <div class="hero-jp">小顔 · 骨格矯正</div>
     <h1 class="hero-title"><span class="hero-title-line">Isabelle FAR. - Facialiste</span> <span class="hero-title-sub"><span class="nowrap-lieu">Cesson-Sévigné</span>&nbsp;(35)</span></h1>
 
-    <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-book hero-mobile-book">Réserver</a>
+    <a href="reservation.html" class="btn-book hero-mobile-book">Réserver</a>
 
     <div class="hero-lines"><i></i><i></i><i></i></div>
 
@@ -1416,12 +1426,12 @@ header .btn-book{display:none !important}
           </div>
         </div>
         <div class="scard-body" id="body-1">
-          <p class="scard-desc" data-e="soin1-desc">L'Authentique KOBIDO est un soin ancestral japonais dédié aux femmes et aux hommes sans barbe ni moustache.<br>Il s'agit d'un massage liftant issu des techniques du Maître Shogo Mochizuki.<br>Massage tonique et relaxant du visage rythmé d'effleurages, de pétrissages, de pressions et de percussions sur votre peau.<br>Ce massage favorise la microcirculation.<br>C'est un soin qui permet de redonner de l'éclat au visage, de repulper votre peau et de lisser vos rides.<br>Utilisation d'une huile sèche aux 3 vertus essentielles pour le soin.</p>
+          <p class="scard-desc" data-e="soin1-desc">Le massage facial KOBIDO est un soin ancestral japonais dédié aux femmes et aux hommes sans barbe ni moustache.<br>Il s'agit d'un massage liftant issu des techniques du Maître Shogo Mochizuki.<br>Massage tonique et relaxant du visage rythmé <span class="nobr-d">d'effleurages</span>, de pétrissages, de pressions et de <span class="nobr-d">percussions</span> sur votre peau.<br>Ce massage favorise la microcirculation.<br>C'est un soin qui permet de redonner de l'éclat au visage, de repulper votre peau et de lisser vos rides.<br>Utilisation d'une huile sèche aux 3 vertus essentielles pour le soin.</p>
           <div class="promo-tag" data-promo="BIENVENUE10" style="display:none">🎁 Code promo : BIENVENUE10 — 10% sur votre 1ère séance</div>
         </div>
         <div class="scard-foot">
           <button class="scard-toggle" onclick="toggleCard('body-1',this)">En savoir plus <span class="arr">▾</span></button>
-          <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+          <a href="reservation.html" class="btn-rsm">Réserver</a>
         </div>
       </div>
 
@@ -1440,12 +1450,12 @@ header .btn-book{display:none !important}
           </div>
         </div>
         <div class="scard-body" id="body-2">
-          <p class="scard-desc" data-e="soin2-desc">Soin mixte. Hommes et femmes.<br>Sublimez votre visage avec le KOGAO par une technique d'acupression similaire à du Shiatsu.<br>Véritable art japonais issu de l'enseignement du Maître Izuo Hidetsugu.<br>Le KOGAO associe des techniques de pressions et de stimulations des muscles du visage et du crâne en profondeur pour amincir et réaligner le visage dans la durabilité afin de révéler votre beauté naturelle.<br>Les bienfaits de ce massage facial :<br>Favorise la microcirculation<br>Revitalise les peaux ternes et fatiguées<br>Rééquilibre les tensions musculaires du visage<br>Offrez à votre visage un soin d'exception, des traits reposés et un véritable moment de sérénité.</p>
+          <p class="scard-desc" data-e="soin2-desc">Soin mixte. Hommes et femmes.<br>Sublimez votre visage avec le KOGAO par une technique d'acupression similaire à du Shiatsu.<br>Véritable art japonais issu de l'enseignement du Maître Izuo Hidetsugu.<br>Le KOGAO associe des techniques de pressions et de stimulations des muscles du visage et du crâne en profondeur pour amincir et réaligner le visage dans la durabilité afin de révéler votre beauté naturelle.<br>À l'issue du soin, votre visage est remodelé.<br>Les bienfaits de ce massage facial :<br>Favorise la microcirculation<br>Revitalise les peaux ternes et fatiguées<br>Rééquilibre les tensions musculaires du visage<br>Offrez à votre visage un soin d'exception, des traits reposés et un véritable moment de sérénité.</p>
           <p class="scard-press"><a href="images/article-presse-kogao.jpg" target="_blank" rel="noopener" title="Lire l'article de presse sur le KOGAO (s'ouvre dans un nouvel onglet)">Article de Presse</a></p>
         </div>
         <div class="scard-foot">
           <button class="scard-toggle" onclick="toggleCard('body-2',this)">En savoir plus <span class="arr">▾</span></button>
-          <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+          <a href="reservation.html" class="btn-rsm">Réserver</a>
         </div>
       </div>
 
@@ -1468,7 +1478,7 @@ header .btn-book{display:none !important}
         </div>
         <div class="scard-foot">
           <button class="scard-toggle" onclick="toggleCard('body-3',this)">En savoir plus <span class="arr">▾</span></button>
-          <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+          <a href="reservation.html" class="btn-rsm">Réserver</a>
         </div>
       </div>
 
@@ -1486,12 +1496,12 @@ header .btn-book{display:none !important}
           </div>
         </div>
         <div class="scard-body" id="body-4">
-          <p class="scard-desc" data-e="soin4-desc">Soin dédié aux femmes.<br>C'est l'étonnant mariage de l'Authentique KOBIDO et du massage par l'intérieur de la bouche qui complète et booste les effets du lift.<br>Massage tonique du visage rythmé d'effleurages, de pétrissages, de pressions et de percussions sur la peau.<br>C'est un soin complet qui permet de stimuler la production de collagène et d'élastine, de rééquilibrer les tensions musculaires de votre visage.</p>
+          <p class="scard-desc" data-e="soin4-desc">Soin dédié aux femmes.<br>C'est l'étonnant mariage du massage liftant KOBIDO et du massage par l'intérieur de la bouche qui complète et booste les effets du lift.<br>Massage tonique du visage rythmé d'effleurages, de pétrissages, de pressions et de percussions sur la peau.<br>C'est un soin complet qui permet de stimuler la production de collagène et d'élastine, de rééquilibrer les tensions musculaires de votre visage.</p>
           <div class="promo-tag" data-promo="BIENVENUE10" style="display:none">🎁 Code promo : BIENVENUE10 — 10% sur votre 1ère séance</div>
         </div>
         <div class="scard-foot">
           <button class="scard-toggle" onclick="toggleCard('body-4',this)">En savoir plus <span class="arr">▾</span></button>
-          <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+          <a href="reservation.html" class="btn-rsm">Réserver</a>
         </div>
       </div>
 
@@ -1513,7 +1523,7 @@ header .btn-book{display:none !important}
         </div>
         <div class="scard-foot">
           <button class="scard-toggle" onclick="toggleCard('body-5',this)">En savoir plus <span class="arr">▾</span></button>
-          <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+          <a href="reservation.html" class="btn-rsm">Réserver</a>
         </div>
       </div>
 
@@ -1535,7 +1545,7 @@ header .btn-book{display:none !important}
         </div>
         <div class="scard-foot">
           <button class="scard-toggle" onclick="toggleCard('body-6',this)">En savoir plus <span class="arr">▾</span></button>
-          <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+          <a href="reservation.html" class="btn-rsm">Réserver</a>
         </div>
       </div>
 
@@ -1592,7 +1602,7 @@ header .btn-book{display:none !important}
       </tbody>
     </table>
     <div style="text-align:center;margin:-6px 0 40px">
-      <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-book">Réserver maintenant</a>
+      <a href="reservation.html" class="btn-book">Réserver maintenant</a>
     </div>
 
     <h3 class="sec-title shine-title" style="font-size:2rem">Forfaits</h3>
@@ -1605,7 +1615,7 @@ header .btn-book{display:none !important}
         <p class="detail" data-e="forfait1-detail">8 X massages KOGAO Acupression<br>60 min</p>
         <div class="price" data-e="forfait1-prix">480 €</div>
         <span class="eco" data-e="forfait1-eco">économie 40 €</span>
-        <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+        <a href="reservation.html" class="btn-rsm">Réserver</a>
       </div>
       <div class="forfait featured fade-up">
         <img src="images/forfait-essentiel.jpg" alt="Forfait Excellence" class="forfait-photo" loading="eager" onerror="this.style.display='none'">
@@ -1614,7 +1624,7 @@ header .btn-book{display:none !important}
         <p class="detail" data-e="forfait2-detail">8 X massages liftants KOBIDO<br>60 min</p>
         <div class="price" data-e="forfait2-prix">550 €</div>
         <span class="eco" data-e="forfait2-eco">économie 50 €</span>
-        <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener" class="btn-rsm">Réserver</a>
+        <a href="reservation.html" class="btn-rsm">Réserver</a>
       </div>
     </div>
 
@@ -1655,8 +1665,10 @@ header .btn-book{display:none !important}
       <div>
         <h3>Horaires</h3>
         <div class="hours-row closed"><span data-e="horaire1-jour">Lundi</span><span data-e="horaire1-valeur">Fermé</span></div>
-        <div class="hours-row"><span data-e="horaire2-jour">Mardi au vendredi</span><span data-e="horaire2-valeur">09h45 – 19h30</span></div>
-        <div class="hours-row"><span data-e="horaire3-jour">Samedi</span><span data-e="horaire3-valeur">10h00 – 17h00</span></div>
+        <div class="hours-row"><span data-e="horaire2-jour">Mardi</span><span data-e="horaire2-valeur">09h00 – 19h30</span></div>
+        <div class="hours-row"><span data-e="horaire2b-jour">Mercredi</span><span data-e="horaire2b-valeur">09h00 – 19h30</span></div>
+        <div class="hours-row"><span data-e="horaire2c-jour">Vendredi</span><span data-e="horaire2c-valeur">09h00 – 19h30</span></div>
+        <div class="hours-row"><span data-e="horaire3-jour">Samedi</span><span data-e="horaire3-valeur">09h00 – 17h00</span></div>
         <div class="hours-row closed"><span data-e="horaire4-jour">Dimanche</span><span data-e="horaire4-valeur">Fermé</span></div>
       </div>
       <div class="reco-col">
@@ -1815,13 +1827,15 @@ header .btn-book{display:none !important}
       <a href="#contact">Contact</a>
       <a href="https://www.instagram.com/isa.far/" target="_blank" rel="noopener">Instagram</a>
       <a href="https://www.facebook.com/profile.php?id=61589575685379" target="_blank" rel="noopener">Facebook</a>
-      <a href="https://glaads.com/profil-professionnel/isabelle-far-facialiste" target="_blank" rel="noopener">Réserver</a>
+      <a href="reservation.html">Réserver</a>
     </div>
     <div>
       <h4>Horaires & contact</h4>
       <p>Lundi : Fermé</p>
-      <p>Mardi au vendredi : 09h45 – 19h30</p>
-      <p>Samedi : 10h00 – 17h00</p>
+      <p>Mardi : 09h00 – 19h30</p>
+      <p>Mercredi : 09h00 – 19h30</p>
+      <p>Vendredi : 09h00 – 19h30</p>
+      <p>Samedi : 09h00 – 17h00</p>
       <p>Dimanche : Fermé</p>
       <p style="margin-top:12px">Une question, un problème ?<br>Écrivez-moi par mail.</p>
       <a href="mailto:isabelle.far35@gmail.com">📧 isabelle.far35@gmail.com</a>
@@ -2115,7 +2129,7 @@ document.querySelectorAll('.promo-tag').forEach(t=>{
   var seen=false;try{seen=sessionStorage.getItem('if_v')==='1';sessionStorage.setItem('if_v','1');}catch(e){}
   if(!seen) send('visit');
   document.addEventListener('click',function(e){
-    var a=e.target.closest&&e.target.closest('a[href*="glaads.com"]');
+    var a=e.target.closest&&e.target.closest('a[href*="glaads.com"],a[href="reservation.html"]');
     if(!a) return;
     var card=a.closest('.scard,.forfait'), n=card&&card.querySelector('.scard-name,h3');
     send('booking',((n?n.textContent:a.textContent)||'').trim().slice(0,80));

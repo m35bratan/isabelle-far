@@ -199,11 +199,11 @@ html.pdfmode .cardbox{margin:0 0 22px}
         <textarea id="gc-msg" maxlength="140" rows="3"></textarea>
 
         <h3>Vos coordonnées</h3>
-        <label class="lab" for="gc-nom">Nom et prénom <span class="req">*</span></label>
+        <label class="lab" for="gc-nom">Prénom et nom <span class="req">*</span></label>
         <input type="text" id="gc-nom" autocomplete="name" maxlength="60">
         <label class="lab" for="gc-mail">E-mail <span class="req">*</span></label>
         <input type="email" id="gc-mail" autocomplete="email" maxlength="80">
-        <p class="hint">C’est à cette adresse qu’Isabelle vous enverra la carte (PDF), une fois votre virement reçu.</p>
+        <p class="hint">C’est à cette adresse qu’Isabelle vous enverra la carte (PDF), sous un délai de 24h à 48h une fois votre virement reçu.</p>
         <label class="lab" for="gc-tel">Téléphone (facultatif)</label>
         <input type="tel" id="gc-tel" autocomplete="tel" maxlength="20">
         <p class="err" id="gc-err" role="alert"></p>
@@ -337,7 +337,7 @@ html.pdfmode .cardbox{margin:0 0 22px}
     var nom=$('gc-nom').value.trim(), mail=$('gc-mail').value.trim(), err=$('gc-err'), e=etat();
     err.textContent='';
     if(!e.prix){err.textContent='Merci d’indiquer un montant.';$('gc-montant').focus();return;}
-    if(!nom){err.textContent='Merci d’indiquer votre nom et prénom.';$('gc-nom').focus();return;}
+    if(!nom){err.textContent='Merci d’indiquer votre prénom et nom.';$('gc-nom').focus();return;}
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){err.textContent='Merci d’indiquer une adresse e-mail valide.';$('gc-mail').focus();return;}
     var L=[['Carte N°',NUM],['Contenu',e.label],['Pour',$('gc-pour').value||'—'],['De la part de',$('gc-de').value||'—'],
            ['Valable jusqu’au',validite()],['À régler',e.prix+' €']];
@@ -370,7 +370,16 @@ html.pdfmode .cardbox{margin:0 0 22px}
   var H2C='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
   function loadScript(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=function(){ko(new Error('script '+src));};document.head.appendChild(s);});}
   var JSPDF='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-  function libs(){return (window.html2canvas&&window.jspdf)?Promise.resolve():loadScript(H2C).then(function(){return loadScript(JSPDF);});}
+  // chargement avec sources de secours (si un CDN est bloqué ou lent) ; lancé dès l'ouverture de la page pour que le PDF soit prêt au clic
+  function chargerLib(urls,test){
+    if(test())return Promise.resolve();
+    return urls.reduce(function(p,u){return p.catch(function(){return test()?null:loadScript(u);});},Promise.reject());
+  }
+  function libs(){
+    return chargerLib([H2C,'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'],function(){return !!window.html2canvas;})
+      .then(function(){return chargerLib([JSPDF,'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],function(){return !!window.jspdf;});});
+  }
+  setTimeout(function(){if(!/[?&]pdf=1/.test(location.search))libs().catch(function(){});},1200);
   // la carte est dessinée dans une iframe invisible de 1000 px (rendu « bureau » identique à l'aperçu, quel que soit l'écran du client)
   function rendu(d){
     return new Promise(function(ok,ko){
@@ -397,7 +406,8 @@ html.pdfmode .cardbox{margin:0 0 22px}
   }
   // PDF A4 prêt à imprimer : fond blanc, recto puis verso (même taille), centrés, avec de larges marges pour toutes les imprimantes
   function fabriquerPdf(d){
-    return libs().then(function(){return rendu(d);}).then(function(c){
+    // une seconde tentative automatique si le rendu échoue (réseau lent, police ou image tardive)
+    return libs().then(function(){return rendu(d).catch(function(){return rendu(d);});}).then(function(c){
       // même format que le modèle vierge : 1 page par face, page = carte (1353,75 × 855 pt), sans marge ni fond
       var J=window.jspdf.jsPDF,PW=1353.75,PH=855;
       function pdfAvec(png){
@@ -434,8 +444,9 @@ html.pdfmode .cardbox{margin:0 0 22px}
       champ('Valable jusqu’au',d.valid);champ('Téléphone',d.tel||'—');
       champ('À faire','Dès réception du virement (libellé « Carte cadeau '+d.num+' »), envoyer le PDF joint (Carte-cadeau-'+d.num+'.pdf, prêt à imprimer) à '+d.mail);
       var fi=document.createElement('input');fi.type='file';fi.name='attachment';
-      try{var dt=new DataTransfer();dt.items.add(new File([png],'Carte-cadeau-'+d.num+'.pdf',{type:'application/pdf'}));fi.files=dt.files;}catch(x){return ko(x);}
-      f.appendChild(fi);
+      if(png){
+        try{var dt=new DataTransfer();dt.items.add(new File([png],'Carte-cadeau-'+d.num+'.pdf',{type:'application/pdf'}));fi.files=dt.files;f.appendChild(fi);}catch(x){champ('PDF','non joint (navigateur du client) — créer la carte à partir des informations ci-dessus');}
+      }else{champ('PDF','non généré — créer la carte à partir des informations ci-dessus');}
       if(navigator.onLine===false)return ko(new Error('hors ligne'));
       // la réponse de FormSubmit n'est pas lisible (autre domaine) : si le formulaire est parti et qu'aucun événement n'arrive
       // (envoi lent d'un PDF), on le considère comme envoyé plutôt que d'afficher à tort « non envoyée »
@@ -452,7 +463,8 @@ html.pdfmode .cardbox{margin:0 0 22px}
     if(!CMD)return;
     var btn=$('pay-send'),st=$('pay-status'),d=CMD,pdfBlob=null;
     btn.disabled=true;btn.textContent='Envoi en cours…';st.classList.remove('bad');st.textContent='Préparation de votre carte…';$('pay-alt').hidden=true;
-    fabriquerPdf(d).then(function(b){pdfBlob=b;st.textContent='Envoi de votre commande à Isabelle…';return envoyer(d,b);})
+    // si le PDF ne peut vraiment pas être fabriqué, la commande part quand même (sans pièce jointe) plutôt que d'échouer
+    fabriquerPdf(d).catch(function(){return null;}).then(function(b){pdfBlob=b;st.textContent='Envoi de votre commande à Isabelle…';return envoyer(d,b);})
     .then(function(){
       btn.textContent='Commande envoyée ✓';
       st.textContent='Merci ! Isabelle a bien reçu votre commande. Dès réception de votre virement, elle vous envoie votre carte cadeau à '+d.mail+'.';
